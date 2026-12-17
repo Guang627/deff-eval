@@ -1,8 +1,31 @@
 # deff-eval: pilot-predicted design effects for pass@k
 
-Code and data for the short paper on **how much concentrating a benchmark on few sources inflates the spread of
-pass@k, and whether a small pilot predicts it**. Benchmarks often contain many problems from the same source (a
-GSM-Symbolic template, a SWE-bench repository). The rule tested is
+[![ci](https://github.com/Guang627/deff-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/Guang627/deff-eval/actions/workflows/ci.yml)
+[![arXiv](https://img.shields.io/badge/arXiv-2611.33622-b31b1b.svg)](https://arxiv.org/abs/2611.33622)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+Code and data for **[How Many Sources, Not Just How Many Problems: Planning the Precision of LLM Evaluations from
+Earlier Results](https://arxiv.org/abs/2611.33622)**.
+
+**Key results** (all predictions use pilot data disjoint from the held-out data they are checked on):
+
+* **GSM-Symbolic:** 100 problems drawn as 10 templates × 10 variants have about 3.5× the SD of 100 problems from 100
+  templates; a pilot on 15 other GSM8K questions predicts **3.49 vs 3.52 measured** (median over 20 splits).
+* **SWE-bench Verified:** 10 public submissions predict the SD ratio of 119 others **within 3%** when the 40 tasks come
+  from 2 or more repositories.
+* **Intervals:** under concentration, iid 95% intervals cover only **0.54** (GSM pass@1, 10 × 10); widening them by the
+  pilot's √deff restores **0.93–0.98** (GSM pass@1) and 0.94–0.95 (SWE-bench). It does not suffice for pass@16 (0.85, 0.76).
+
+![Predicted vs measured SD ratio](docs/fig_pred_vs_measured.png)
+
+*Predicted (from pilot) vs measured (held out) SD ratio. Filled: design prediction including the sampling plan;
+open: the textbook formula. Bars: 5–95% over splits.*
+
+## What is tested
+
+Benchmarks often contain many problems from the same source (a GSM-Symbolic template, a SWE-bench repository). The
+question is how much concentrating a fixed budget on few sources inflates the spread of pass@k, and whether a small
+pilot predicts it. The rule tested is
 
     SD(tier) / SD(baseline) ≈ sqrt(1 + (m − 1) ρ)
 
@@ -12,8 +35,11 @@ on a pilot that is disjoint from the held-out data used to measure the spread. T
 | benchmark | sources | data in this repo |
 |---|---|---|
 | GSM-Symbolic (main / P1 / P2) | templates (and original GSM8K questions) | 5,000 problems × 64 attempts, Qwen2.5-Math-1.5B-Instruct |
-| SWE-bench Verified | repositories | resolved matrix of public submissions × 500 tasks (129 used) |
+| SWE-bench Verified | repositories | resolved matrix of public submissions × all 500 tasks; 129 submissions used\* |
 | MATH-500 (negative control) | none; subject × level cells | 500 problems × 200 attempts, same model |
+
+\* Of the 135 public submissions with a per-task `results.json`, the 129 with an overall resolve rate between 0.1 and 0.9
+are kept (`--min-rate` / `--max-rate` in `swebench_repos.py`).
 
 Everything below runs on a CPU from the saved per-problem counts. Only regenerating the counts needs a GPU (on AWS, see below).
 
@@ -142,6 +168,18 @@ infra/              Terraform (S3, IAM, ECR, EC2 spot GPU worker) and a SageMake
 docker/             GPU image for the ECR / SageMaker path
 scripts/*.sh        upload code, run status, fetch results, worker install, push image
 tests/              unit tests
+```
+
+## Citation
+
+```bibtex
+@article{qiu2026sources,
+  title   = {How Many Sources, Not Just How Many Problems: Planning the Precision of {LLM} Evaluations from Earlier Results},
+  author  = {Qiu, Guang},
+  journal = {arXiv preprint arXiv:2611.33622},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2611.33622}
+}
 ```
 
 ## License

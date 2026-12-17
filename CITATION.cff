@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper below."
+title: "deff-eval: pilot-predicted design effects for pass@k"
+authors:
+  - family-names: Qiu
+    given-names: Guang
+license: MIT
+repository-code: "https://github.com/Guang627/deff-eval"
+preferred-citation:
+  type: article
+  title: "How Many Sources, Not Just How Many Problems: Planning the Precision of LLM Evaluations from Earlier Results"
+  authors:
+    - family-names: Qiu
+      given-names: Guang
+  journal: "arXiv preprint arXiv:2611.33622"
+  year: 2026
+  url: "https://arxiv.org/abs/2611.33622"
+  identifiers:
+    - type: other
+      value: "arXiv:2611.33622"
